@@ -6,6 +6,12 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The app is live at https://darhaal-chinese.vercel.app, deployed from `main`.
+- Link preview image and Open Graph and Twitter tags, canonical URL,
+  `robots.txt` and `sitemap.xml` for the hosted site.
+
 ## [1.0.0] - 2026-12-21
 
 First public release.

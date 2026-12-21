@@ -1,5 +1,6 @@
 # Darhaal Chinese
 
+[![Live app](https://img.shields.io/badge/live-darhaal--chinese.vercel.app-000?logo=vercel)](https://darhaal-chinese.vercel.app)
 [![Release](https://img.shields.io/github/v/release/Darhaal/Darhaal-Chinese?color=c0392b)](https://github.com/Darhaal/Darhaal-Chinese/releases/latest)
 [![CI](https://github.com/Darhaal/Darhaal-Chinese/actions/workflows/ci.yml/badge.svg)](https://github.com/Darhaal/Darhaal-Chinese/actions/workflows/ci.yml)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-5b3e82)](LICENSE)
@@ -11,6 +12,8 @@ word, printable practice sheets, flashcards from any text, pinyin, numbers, a
 Chinese name, the zodiac, a focus timer, a daily word game and radicals. No
 account, no backend, no tracking. It opens from a file on disk and keeps
 working offline.
+
+**Try it: [darhaal-chinese.vercel.app](https://darhaal-chinese.vercel.app)**
 
 ![HSK Map: 3,000 characters on islands, one island per HSK level](docs/screenshots/map.png)
 
@@ -95,7 +98,9 @@ docs/screenshots/      images for this README
 
 ## Running it
 
-Download the [latest release](https://github.com/Darhaal/Darhaal-Chinese/releases/latest),
+Open [darhaal-chinese.vercel.app](https://darhaal-chinese.vercel.app) and,
+if you like, install it from the browser menu: after the first visit it works
+offline. Or download the [latest release](https://github.com/Darhaal/Darhaal-Chinese/releases/latest),
 unzip `darhaal-chinese-1.0.0.zip` and open `index.html`. No server needed.
 
 To develop (Node.js 20 or newer):
@@ -108,8 +113,9 @@ npm run lint
 npm run build      # static site in dist/
 ```
 
-To deploy, import the repository in Vercel (it reads `vercel.json`) or upload
-`dist/` to any static host.
+The live site is deployed on Vercel from `main` on every push (`vercel.json`
+sets the build and cache headers). Any other static host works too: upload
+`dist/`.
 
 Rebuilding the data needs the raw sources in `data-src/` (HSK 3.0 CSVs,
 `complete.json`, `cedict_ts.u8`, `dabkrs.txt`, Make Me a Hanzi `graphics.txt`
