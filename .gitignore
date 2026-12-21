@@ -1,0 +1,14 @@
+node_modules
+dist
+data-src/*.gz
+data-src/*.zip
+data-src/*.txt
+data-src/*.u8
+data-src/*.json
+data-src/*.csv
+data-src/p47.html
+!data-src/README.md
+.vite/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,29 @@
+{
+  "name": "darhaal-chinese",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Darhaal Chinese: HSK map, practice sheets, flashcards, pinyin, numbers, names, zodiac, focus timer, word of the day and radicals. Works offline.",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "data": "node --max-old-space-size=4096 data-src/build-data.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "i18n": "node data-src/i18n-build.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@preact/preset-vite": "^2.10.6",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "preact": "^11.3.0"
+  }
+}
