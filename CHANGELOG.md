@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-12-21
 
 First public release.
@@ -41,5 +43,8 @@ First public release.
 - Works offline: open `dist/index.html` from disk, or install the hosted site
   as an app (service worker and web manifest).
 - Progress stays in the browser, with backup and restore to a file.
+- Hover, press and keyboard-focus states on every control; language picker
+  with flags; one switch to turn all tutorials off.
 
-[1.0.0]: https://github.com/Darhaal/darhaal-chinese/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Darhaal/Darhaal-Chinese/releases/tag/v1.0.0

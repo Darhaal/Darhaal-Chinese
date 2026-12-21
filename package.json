@@ -5,6 +5,12 @@
   "type": "module",
   "description": "Darhaal Chinese: HSK map, practice sheets, flashcards, pinyin, numbers, names, zodiac, focus timer, word of the day and radicals. Works offline.",
   "license": "SEE LICENSE IN LICENSE",
+  "author": "Darhaal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Darhaal/Darhaal-Chinese.git"
+  },
+  "homepage": "https://github.com/Darhaal/Darhaal-Chinese#readme",
   "scripts": {
     "data": "node --max-old-space-size=4096 data-src/build-data.mjs",
     "dev": "vite",

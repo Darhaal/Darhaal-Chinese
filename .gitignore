@@ -1,5 +1,12 @@
+# Installed packages: restored by npm ci
 node_modules
+# Build output: produced by npm run build, attached to releases as a zip
 dist
+# Local release archive and notes, uploaded to GitHub releases instead
+release/
+# Vite cache
+.vite/
+# Raw dictionary dumps and downloads: large, and some are not ours to redistribute
 data-src/*.gz
 data-src/*.zip
 data-src/*.txt
@@ -8,7 +15,7 @@ data-src/*.json
 data-src/*.csv
 data-src/p47.html
 !data-src/README.md
-.vite/
+# Logs and OS clutter
 *.log
 .DS_Store
 Thumbs.db
