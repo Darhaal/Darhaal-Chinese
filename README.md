@@ -101,7 +101,7 @@ docs/screenshots/      images for this README
 Open [darhaal-chinese.vercel.app](https://darhaal-chinese.vercel.app) and,
 if you like, install it from the browser menu: after the first visit it works
 offline. Or download the [latest release](https://github.com/Darhaal/Darhaal-Chinese/releases/latest),
-unzip `darhaal-chinese-1.0.0.zip` and open `index.html`. No server needed.
+unzip `darhaal-chinese-1.0.1.zip` and open `index.html`. No server needed.
 
 To develop (Node.js 20 or newer):
 

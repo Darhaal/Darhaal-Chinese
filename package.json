@@ -1,7 +1,7 @@
 {
   "name": "darhaal-chinese",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Darhaal Chinese: HSK map, practice sheets, flashcards, pinyin, numbers, names, zodiac, focus timer, word of the day and radicals. Works offline.",
   "license": "SEE LICENSE IN LICENSE",

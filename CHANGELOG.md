@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
+### Fixed
+
+- Clicking a tile on the HSK map opens its card on a fresh visit. Before,
+  clicks did nothing until an HSK level was picked or another setting
+  changed.
+
 ### Added
 
 - The app is live at https://darhaal-chinese.vercel.app, deployed from `main`.
@@ -52,5 +60,6 @@ First public release.
 - Hover, press and keyboard-focus states on every control; language picker
   with flags; one switch to turn all tutorials off.
 
-[Unreleased]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Darhaal/Darhaal-Chinese/releases/tag/v1.0.0
