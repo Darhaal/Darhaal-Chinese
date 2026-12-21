@@ -115,7 +115,8 @@ export function HskMap() {
     };
     v.onToggle = (c) => { toggleKnown(c.item.kind, c.item.h); v.pulse(c); };
     v.draw();
-  }, [k, sel, levelFilter, p, s.script, matches]);
+    // hsk: the view is created only once the data has loaded; wire it up then, not on the next state change
+  }, [hsk, k, sel, levelFilter, p, s.script, matches]);
 
   const select = (c: Cell | null, fly = true) => { setSel(c); if (c && fly) viewRef.current?.focusCell(c, 3.2); };
 
