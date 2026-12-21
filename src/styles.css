@@ -804,3 +804,10 @@ button.chip, .lvl-name, .big-sound, .f-play, .f-mplay {
 .tour-foot { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 .linklike { border: 0; background: none; padding: 2px 0; color: var(--ink-3); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: hover) { .linklike:hover { color: var(--red); } }
+
+.lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lang-opt { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; font: inherit; font-size: 14px; text-align: left; }
+.lang-opt.on { border-color: var(--red); background: var(--red-soft); font-weight: 600; }
+.lang-opt .flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+@media (hover: hover) { .lang-opt:not(.on):hover { border-color: var(--ink-3); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); } }
+.lang-opt:active { transform: scale(.97); }

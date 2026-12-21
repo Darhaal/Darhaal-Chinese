@@ -108,7 +108,13 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
     <Modal onClose={onClose} label={L('Настройки', 'Settings')}>
       <h2>{L('Настройки', 'Settings')}</h2>
       <div class="label">{L('Язык интерфейса', 'Interface language')}</div>
-      <select class="input" value={s.ui} onChange={(e) => set({ ui: (e.target as HTMLSelectElement).value as UiLang })} aria-label="Language">{UI_LANGS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select>
+      <div class="lang-grid" role="radiogroup" aria-label="Language">
+        {UI_LANGS.map((o) => (
+          <button key={o.v} role="radio" aria-checked={s.ui === o.v} class={'lang-opt' + (s.ui === o.v ? ' on' : '')} lang={o.v} onClick={() => set({ ui: o.v })}>
+            <Flag lang={o.v} /><span>{o.label}</span>
+          </button>
+        ))}
+      </div>
       <div class="label">{L('Значения слов', 'Meanings')}</div>
       <Seg full value={s.meaning} onChange={(meaning) => set({ meaning })} options={[{ v: 'ru', label: L('Русский', 'Russian') }, { v: 'en', label: L('Английский', 'English') }, { v: 'both', label: L('Оба', 'Both') }]} />
       <div class="label">{L('Иероглифы', 'Characters')}</div>
@@ -221,4 +227,42 @@ function Hub() {
       </footer>
     </div>
   );
+}
+
+/** Small drawn flags: emoji flags show as plain letters on Windows. */
+function Flag({ lang }: { lang: UiLang }) {
+  const bars = (dir: 'h' | 'v', cols: string[], parts?: number[]) => {
+    const w = parts || cols.map(() => 1), tot = w.reduce((a, b) => a + b, 0);
+    let at = 0;
+    return cols.map((c, i) => {
+      const len = (w[i] / tot) * (dir === 'h' ? 20 : 30), pos = at; at += len;
+      return dir === 'h' ? <rect key={i} x="0" y={pos} width="30" height={len + 0.05} fill={c} /> : <rect key={i} x={pos} y="0" width={len + 0.05} height="20" fill={c} />;
+    });
+  };
+  let body;
+  switch (lang) {
+    case 'en': body = (<>
+      <rect width="30" height="20" fill="#012169" />
+      <path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4" />
+      <path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.4" />
+      <path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6" />
+      <path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4" />
+    </>); break;
+    case 'es': body = bars('h', ['#AA151B', '#F1BF00', '#AA151B'], [1, 2, 1]); break;
+    case 'fr': body = bars('v', ['#0055A4', '#fff', '#EF4135']); break;
+    case 'pt': body = (<>
+      <rect width="30" height="20" fill="#009C3B" /><path d="M15 2.5L27 10L15 17.5L3 10Z" fill="#FFDF00" /><circle cx="15" cy="10" r="4.4" fill="#002776" />
+    </>); break;
+    case 'id': body = bars('h', ['#CE1126', '#fff']); break;
+    case 'ru': body = bars('h', ['#fff', '#0039A6', '#D52B1E']); break;
+    case 'uk': body = bars('h', ['#0057B7', '#FFD700']); break;
+    case 'ja': body = (<><rect width="30" height="20" fill="#fff" /><circle cx="15" cy="10" r="6" fill="#BC002D" /></>); break;
+    case 'ko': body = (<>
+      <rect width="30" height="20" fill="#fff" />
+      <path d="M10 10a5 5 0 0 1 10 0Z" fill="#CD2E3A" /><path d="M10 10a5 5 0 0 0 10 0Z" fill="#0047A0" />
+      <path d="M4 4.5l3 -2M4.8 5.7l3 -2M5.6 6.9l3 -2M22.4 2.5l3 2M21.6 3.7l3 2M20.8 4.9l3 2M4 15.5l3 2M4.8 14.3l3 2M5.6 13.1l3 2M22.4 17.5l3 -2M21.6 16.3l3 -2M20.8 15.1l3 -2" stroke="#000" stroke-width="0.7" />
+    </>); break;
+    case 'th': body = bars('h', ['#A51931', '#F4F5F8', '#2D2A4A', '#F4F5F8', '#A51931'], [1, 1, 2, 1, 1]); break;
+  }
+  return <svg class="flag" viewBox="0 0 30 20" width="24" height="16" aria-hidden="true">{body}</svg>;
 }
