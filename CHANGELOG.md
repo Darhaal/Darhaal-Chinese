@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-30
+
 ### Added
 
 - **Focus** has a living picture behind the timer: a painted valley with a rice
