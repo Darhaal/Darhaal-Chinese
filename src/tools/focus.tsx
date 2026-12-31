@@ -1,21 +1,63 @@
 import { useEffect, useState } from 'preact/hooks';
 import { L, persisted, useStore } from '../lib/store';
-import { AMBIENTS, SONGS, STYLES, ac, chime, playMusic, setAmbient, setMusicVolume, stopAllAmbient, stopMusic, type Amb, type Style } from '../lib/audio';
+import { AMBIENTS, SONGS, STYLES, bookChime, cancelChime, playMusic, ringNow, setAmbient, setMusicVolume, stopAllAmbient, stopMusic, type Amb, type Style } from '../lib/audio';
+import { FocusScene } from './focus-scene';
 import { Icon, Seg, Switch, Tour, toast, useTour } from '../ui/kit';
 
 type Mode = 'focus' | 'short' | 'long';
 interface Task { id: number; text: string; done: boolean; poms: number }
 interface FocusPrefs {
-  dur: Record<Mode, number>; auto: boolean; notify: boolean; task: string; tasks: Task[]; stats: Record<string, { min: number; n: number }>;
+  dur: Record<Mode, number>; auto: boolean; notify: boolean; scene: boolean; task: string; tasks: Task[]; stats: Record<string, { min: number; n: number }>;
   style: Style; song: number; vol: number; amb: Partial<Record<Amb, number>>; marks: string[]; panel: 'music' | 'sounds' | 'tasks' | 'stats';
 }
-const prefs = persisted<FocusPrefs>('dc.focus', { dur: { focus: 25, short: 5, long: 15 }, auto: false, notify: false, task: '', tasks: [], stats: {}, style: 'guzheng', song: 0, vol: 0.5, amb: {}, marks: [], panel: 'music' });
+const prefs = persisted<FocusPrefs>('dc.focus', { dur: { focus: 25, short: 5, long: 15 }, auto: false, notify: false, scene: true, task: '', tasks: [], stats: {}, style: 'guzheng', song: 0, vol: 0.5, amb: {}, marks: [], panel: 'music' });
 
 // timer state lives in memory (and survives route changes while the tab is open)
 const run = { mode: 'focus' as Mode, round: 1, endAt: 0, left: 25 * 60, running: false };
 const today = () => new Date().toISOString().slice(0, 10);
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const MODE_NAME: Record<Mode, () => string> = { focus: () => L('Фокус', 'Focus'), short: () => L('Короткий перерыв', 'Short break'), long: () => L('Длинный перерыв', 'Long break') };
+
+// for the people in the picture: whether a finished break has already got them on their feet
+let roused = false;
+
+// The clock runs outside the component, so the bell also rings while another tool is open.
+let redraw: (() => void) | null = null;
+let ticker = 0;
+function start() {
+  run.endAt = Date.now() + run.left * 1000; run.running = true;
+  bookChime(run.left); // called from a click, which also unlocks audio
+  ticker ||= window.setInterval(tick, 250);
+  redraw?.();
+}
+function stop() {
+  run.running = false; roused = false;
+  cancelChime();
+  clearInterval(ticker); ticker = 0;
+}
+function tick() {
+  if (run.running && run.endAt - Date.now() <= 0) finish();
+  redraw?.();
+}
+function finish() {
+  const p = prefs.get(), wasFocus = run.mode === 'focus';
+  const news = wasFocus ? L('Время перерыва', 'Break time') : L('Снова за работу', 'Back to focus');
+  ringNow();
+  stop();
+  if (!redraw) toast(news);
+  if (p.notify && 'Notification' in window && Notification.permission === 'granted') new Notification(news, { body: 'Darhaal Chinese', icon: './brand/seal.svg' });
+  if (wasFocus) {
+    prefs.set((x) => {
+      const d = today(), st = x.stats[d] || { min: 0, n: 0 };
+      const tasks = x.tasks.map((t, i) => (i === x.tasks.findIndex((q) => !q.done) ? { ...t, poms: t.poms + 1 } : t));
+      return { ...x, tasks, stats: { ...x.stats, [d]: { min: st.min + x.dur.focus, n: st.n + 1 } } };
+    });
+  }
+  const next: Mode = wasFocus ? (run.round % 4 === 0 ? 'long' : 'short') : 'focus';
+  if (!wasFocus) run.round = run.round % 4 + 1;
+  run.mode = next; run.left = p.dur[next] * 60; roused = next === 'focus';
+  if (p.auto) start();
+}
 
 function Cup({ level, running, mode, onClick }: { level: number; running: boolean; mode: Mode; onClick: () => void }) {
   const y = 70 + (1 - level) * 120; // tea surface, 70 (full) … 190 (empty)
@@ -58,43 +100,19 @@ export function Focus() {
   const left = run.running ? Math.max(0, (run.endAt - Date.now()) / 1000) : run.left;
   const level = run.mode === 'focus' ? left / total : 1 - left / total;
 
-  const finish = () => {
-    const wasFocus = run.mode === 'focus';
-    chime('end');
-    if (p.notify && 'Notification' in window && Notification.permission === 'granted') new Notification(wasFocus ? L('Время перерыва', 'Break time') : L('Снова за работу', 'Back to focus'), { body: 'Darhaal Chinese', icon: './brand/seal.svg' });
-    if (wasFocus) {
-      prefs.set((x) => {
-        const d = today(), st = x.stats[d] || { min: 0, n: 0 };
-        const tasks = x.tasks.map((t, i) => (i === x.tasks.findIndex((q) => !q.done) ? { ...t, poms: t.poms + 1 } : t));
-        return { ...x, tasks, stats: { ...x.stats, [d]: { min: st.min + x.dur.focus, n: st.n + 1 } } };
-      });
-    }
-    const next: Mode = wasFocus ? (run.round % 4 === 0 ? 'long' : 'short') : 'focus';
-    if (!wasFocus) run.round = run.round % 4 + 1;
-    run.mode = next; run.left = prefs.get().dur[next] * 60; run.running = false;
-    if (prefs.get().auto) start();
-    force((n) => n + 1);
-  };
-  const start = () => { run.endAt = Date.now() + run.left * 1000; run.running = true; ac(); /* unlock audio on a user gesture so the end chime can play */ force((n) => n + 1); };
-  const pause = () => { run.left = Math.max(0, (run.endAt - Date.now()) / 1000); run.running = false; force((n) => n + 1); };
-  const toggle = () => (run.running ? pause() : start());
-  const reset = () => { run.running = false; run.left = p.dur[run.mode] * 60; force((n) => n + 1); };
-  const skip = () => { run.running = false; run.left = 0; finish(); };
-  const setMode = (m: Mode) => { run.mode = m; run.running = false; run.left = p.dur[m] * 60; force((n) => n + 1); };
+  const pause = () => { run.left = Math.max(0, (run.endAt - Date.now()) / 1000); stop(); force((n) => n + 1); };
+  const toggle = () => { if (run.running) pause(); else start(); };
+  const reset = () => { stop(); run.left = p.dur[run.mode] * 60; force((n) => n + 1); };
+  const skip = () => { finish(); force((n) => n + 1); };
+  const setMode = (m: Mode) => { run.mode = m; stop(); run.left = p.dur[m] * 60; force((n) => n + 1); };
   const adjust = (d: number) => {
     const v = Math.max(1, Math.min(120, p.dur[run.mode] + d));
     set({ dur: { ...p.dur, [run.mode]: v } });
-    if (run.running) run.endAt += d * 60000; else run.left = v * 60;
+    if (run.running) { run.endAt += d * 60000; bookChime((run.endAt - Date.now()) / 1000); } else run.left = v * 60;
     force((n) => n + 1);
   };
 
-  useEffect(() => {
-    const iv = setInterval(() => {
-      if (run.running && run.endAt - Date.now() <= 0) finish();
-      force((n) => n + 1);
-    }, 250);
-    return () => clearInterval(iv);
-  }, []);
+  useEffect(() => { redraw = () => force((n) => n + 1); return () => { redraw = null; }; }, []);
   useEffect(() => {
     const base = document.title.replace(/^\d\d:\d\d · /, '');
     document.title = (run.running ? mmss(left) + ' · ' : '') + base;
@@ -128,7 +146,8 @@ export function Focus() {
   ];
 
   return (
-    <div class="center-col focus-tool" style="max-width:1080px">
+    <div class={'center-col focus-tool' + (p.scene ? ' with-scene' : '')} style="max-width:1080px">
+      {p.scene && <FocusScene working={run.running && run.mode === 'focus'} up={run.mode === 'focus' && (run.running || roused)} />}
       <div class="focus-grid">
         <div class={'focus-main mode-' + run.mode}>
           <Seg value={run.mode} onChange={setMode} options={[{ v: 'focus', label: L('Фокус', 'Focus') }, { v: 'short', label: L('Перерыв', 'Break') }, { v: 'long', label: L('Длинный', 'Long') }]} />
@@ -145,7 +164,8 @@ export function Focus() {
             <button class="btn icon" onClick={() => adjust(5)} aria-label={L('Плюс 5 минут', 'Plus 5 minutes')}>+5</button>
           </div>
           <input class="input f-task" value={p.task} placeholder={L('Над чем вы работаете?', 'What are you working on?')} onInput={(e) => set({ task: (e.target as HTMLInputElement).value })} />
-          <div class="row wrap" style="justify-content:center;gap:14px">
+          <div class="row wrap f-opts">
+            <Switch checked={p.scene} onChange={(scene) => set({ scene })}>{L('Пейзаж', 'Scenery')}</Switch>
             <Switch checked={p.auto} onChange={(auto) => set({ auto })}>{L('Автостарт', 'Auto-start')}</Switch>
             <Switch checked={p.notify} onChange={async (notify) => { if (notify && 'Notification' in window && Notification.permission !== 'granted') { const r = await Notification.requestPermission(); if (r !== 'granted') { toast(L('Браузер не разрешил уведомления', 'The browser blocked notifications')); return; } } set({ notify }); }}>{L('Уведомления', 'Notifications')}</Switch>
           </div>

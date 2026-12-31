@@ -33,16 +33,33 @@ function noiseBuffer(kind: 'white' | 'pink' | 'brown', sec = 4) {
 }
 
 // ---------- chime ----------
-export function chime(kind: 'end' | 'start' = 'end') {
-  const c = ac();
-  const notes = kind === 'end' ? [880, 1318.5, 1760] : [660, 880];
-  notes.forEach((f, i) => {
-    const t = c.currentTime + i * 0.18;
+let booked: { at: number; nodes: OscillatorNode[] } | null = null;
+/** Ring the end-of-timer bell in `delay` seconds. It is booked on the audio clock, which keeps
+ *  running when the browser slows down the timers of a background tab. */
+export function bookChime(delay: number) {
+  cancelChime();
+  const c = ac(), at = c.currentTime + Math.max(0, delay);
+  const nodes: OscillatorNode[] = [];
+  for (const strike of [0, 1.9]) [880, 1318.5, 1760].forEach((f, i) => {
+    const t = at + strike + i * 0.18;
     const o = c.createOscillator(), g = c.createGain();
     o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.7);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.8);
+    nodes.push(o);
   });
+  booked = { at, nodes };
+}
+export function cancelChime() {
+  booked?.nodes.forEach((o) => { try { o.stop(); } catch { /* already over */ } o.disconnect(); });
+  booked = null;
+}
+/** The timer is up: ring now unless the booked bell has rung. The audio clock stands still while the
+ *  computer sleeps, and then the booked bell is still ahead. */
+export function ringNow() {
+  const rang = !!booked && ac().currentTime > booked.at - 0.5;
+  if (!rang) bookChime(0);
+  booked = null;
 }
 
 // ---------- music ----------

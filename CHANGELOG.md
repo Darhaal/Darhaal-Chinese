@@ -6,6 +6,22 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Focus** has a living picture behind the timer: a painted valley with a rice
+  field. While the timer runs, a family walks along it: the grandfather mows,
+  the women gather. On a break he smokes and they drink tea. The Scenery
+  switch turns it off.
+
+### Fixed
+
+- The focus timer rings and moves on when another tool is open.
+- The end bell is louder and strikes twice.
+- Numbers: a tap on the sound button or a quick answer no longer cuts a
+  number off and starts it again.
+- Meanings for 车上, 姓名 and 不如说.
+- The music play button is round.
+
 ## [1.0.1] - 2026-12-21
 
 ### Fixed
