@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { L, persisted, useStore } from '../lib/store';
 import { cnPinyin, cnToNum, digitsToCn, groups4, GROUP_UNIT, intToCn, moneyToCn, newsStyle, numToCn, percentToCn } from '../lib/numbers';
 import { sandhi, toneClass, unmark } from '../lib/pinyin';
-import { speak } from '../lib/speech';
+import { speak, stopSpeaking } from '../lib/speech';
 import { Icon, Seg, Switch, Tour, copyText, useTour } from '../ui/kit';
 
 type Mode = 'num' | 'money' | 'pct' | 'digits';
@@ -263,14 +263,18 @@ function Practice({ p, set }: { p: NumPrefs; set: (x: Partial<NumPrefs>) => void
   const [answer, setAnswer] = useState('');
   const [state, setState] = useState<'ask' | 'right' | 'wrong'>('ask');
   const [opts, setOpts] = useState<string[]>([]);
+  const soon = useRef(0);
   const restart = () => { setRound(0); setScore(0); next(); };
   const next = () => {
+    clearTimeout(soon.current);
+    stopSpeaking();
     const x = level.gen();
     setQ(x); setAnswer(''); setState('ask');
     setOpts([x, ...distractors(x)].sort(() => Math.random() - 0.5));
-    if (p.pmode === 'listen') setTimeout(() => speak(numToCn(x, { liang: true })), 250);
+    if (p.pmode === 'listen') soon.current = window.setTimeout(() => speak(numToCn(x, { liang: true })), 250);
   };
   useEffect(restart, [p.pmode, p.plevel]);
+  useEffect(() => () => { clearTimeout(soon.current); stopSpeaking(); }, []);
   const done = round >= ROUNDS;
   const check = (val: string) => {
     if (state !== 'ask') return;

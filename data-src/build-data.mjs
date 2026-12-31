@@ -296,9 +296,16 @@ for (const ch of chars.values()) {
 }
 outChars.sort((a, b) => (a[3] || 99) - (b[3] || 99) || (a[4] || 99) - (b[4] || 99) || a[5] - b[5]);
 
+// Words that neither CC-CEDICT nor BKRS explains: meanings written by hand.
+const MANUAL = {
+  车上: { ru: ['в машине; в автобусе, в поезде'], en: ['in the car; on the bus or train'] },
+  姓名: { ru: ['имя и фамилия; полное имя'], en: ['full name; surname and given name'] },
+  不如说: { ru: ['лучше сказать; скорее, вернее сказать'], en: ['it would be better to say; rather, or rather'] },
+};
+const orManual = (list, simp, lang) => (list.length ? list : MANUAL[simp]?.[lang] || []);
 const outWords = sortedWords.map((w) => [
   w.simp, w.trad === w.simp ? '' : w.trad, w.pin, w.l3, w.l2, w.freq, w.pos,
-  ruGloss(w.simp, w.pin, 3), enGloss(w.simp, w.read, 3),
+  orManual(ruGloss(w.simp, w.pin, 3), w.simp, 'ru'), orManual(enGloss(w.simp, w.read, 3), w.simp, 'en'),
 ]);
 
 const pub = path.join(here, '..', 'public', 'data');

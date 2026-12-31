@@ -21,15 +21,37 @@ export function chineseVoice(): SpeechSynthesisVoice | null {
 
 export function hasChineseVoice() { refresh(); return !!chineseVoice(); }
 
+// Online voices (Edge) start 0.2-0.5 s after the request, so people press again. Cutting a phrase in
+// the middle and starting over sounds like extra syllables, so a phrase already on its way is left
+// to finish, and a new phrase waits until the old one has gone quiet.
+let now = '';
+let until = 0;
+let timer = 0;
+
+export function stopSpeaking() {
+  clearTimeout(timer);
+  now = '';
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+}
+
 export function speak(text: string, rate?: number) {
   if (typeof speechSynthesis === 'undefined') return false;
   refresh();
   const v = chineseVoice();
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN';
-  if (v) u.voice = v;
-  u.rate = rate ?? settings.get().rate;
-  speechSynthesis.speak(u);
+  const r = rate ?? settings.get().rate;
+  if (text === now && Date.now() < until) return !!v;
+  const busy = speechSynthesis.speaking || speechSynthesis.pending;
+  stopSpeaking();
+  now = text;
+  until = Date.now() + 1500 + (text.length * 450) / r; // in case the browser never reports the end
+  const say = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    if (v) u.voice = v;
+    u.rate = r;
+    u.onend = () => { if (now === text) now = ''; };
+    speechSynthesis.speak(u);
+  };
+  if (busy) timer = window.setTimeout(say, 200); else say();
   return !!v;
 }
