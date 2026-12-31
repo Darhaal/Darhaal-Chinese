@@ -78,6 +78,7 @@ First public release.
 - Hover, press and keyboard-focus states on every control; language picker
   with flags; one switch to turn all tutorials off.
 
-[Unreleased]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Darhaal/Darhaal-Chinese/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Darhaal/Darhaal-Chinese/releases/tag/v1.0.0
